@@ -1,3 +1,4 @@
+---
 name: Release
 
 # Runs the gate from any branch. With `publish`, on main, it publishes the
@@ -134,4 +135,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${VERSION}" --target "${GITHUB_SHA}" --title "Studio-docs v${VERSION}" --notes-file dist/notes.md
-          echo "Published \`${VERSION}\` from \`${GITHUB_SHA}\`: \`.package(url: \"${GITHUB_SERVER_URL}/${GH_REPO}\", from: \"${VERSION}\")\`" >> "${GITHUB_STEP_SUMMARY}"
+          package=".package(url: \"${GITHUB_SERVER_URL}/${GH_REPO}\", from: \"${VERSION}\")"
+          echo "Published \`${VERSION}\` from \`${GITHUB_SHA}\`: \`${package}\`" >> "${GITHUB_STEP_SUMMARY}"

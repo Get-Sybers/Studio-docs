@@ -7,8 +7,8 @@ leaves draft, and `make tidy conform` is the full gate.
 
 1. **The gate decides.** `make check` is green before a pull request leaves draft: the format and
    structural lints, the generated list and the critical tests. The full gate `make tidy conform` compiles
-   and tests on every platform, and the release workflow runs it, by hand and at a release. Pull-request CI runs the
-   structural lint alone, and nothing compiles on a pull request.
+   and tests on every platform, and the release workflow runs it, by hand and at a release. Pull-request CI runs
+   BalrogsGate's checks and the structural lint, and nothing compiles on a pull request.
 2. **Every change adds a line to `CHANGELOG.md`** under `## [Unreleased]`. No tracking marker stands in
    code, and no progress note stands in a document.
 3. **Documents state present fact.** `README.md`, this file and `docs/` describe what the repository
@@ -53,8 +53,10 @@ leaves draft, and `make tidy conform` is the full gate.
 | `docs/Architecture.md` | the targets, their concerns, their dependencies and the layers |
 | `docs/Conformance.md` | the gate, the structural lint, the version pins and CI |
 | `docs/Modelled-types.md` | the generated list of modelled types |
-| `.github/workflows/` | `swift-ci.yml`, the structural lint on each pull request, and `release.yml`, the full gate run by hand and at a release |
-| `.github/dependabot.yml` | the weekly raising of the Actions pins and the Swift packages |
+| `.github/workflows/` | `ci.yml`, BalrogsGate's checks and the structural lint on each pull request, `release.yml`, the full gate run by hand and at a release, and `scorecard.yml`, the OpenSSF scan |
+| `.github/.pre-commit-config.yaml` | the hooks and their versions; the configuration of each tool stands beside it |
+| `.github/SECURITY.md` | how to report a vulnerability |
+| `.github/dependabot.yml` | the raising of the pins of the Actions, the hooks and the Swift packages |
 | `.github/pull_request_template.md` | the checklist of a pull request |
 | `Makefile` | the gates `check` and `conform`, `lint`, `tidy` and `upgrade` |
 | `CHANGELOG.md` | every change, under `## [Unreleased]` until a release |

@@ -40,6 +40,7 @@ and `TextModelTests`: the layer whose breakage corrupts a document. The rest run
 | `build` | builds the package |
 | `fmt` | formats the package in place |
 | `lint` | the format lint and the structural lint |
+| `structure` | the structural lint alone, as pull-request CI runs it |
 | `tidy` | runs `swift package resolve` and fails when `Package.resolved` changes |
 | `upgrade` | runs `swift package update`, then `conform`; when `conform` fails it restores `Package.resolved` |
 
@@ -77,22 +78,28 @@ Paths under a `testdata` directory are exempt from the checks on markers, commen
 | --- | --- |
 | Xcode, with its Swift toolchain and `swift-format` | `.xcode-version` |
 | Swift packages | `Package.swift` and `Package.resolved` |
-| GitHub Actions | the commit SHA and version comment on each `uses:` line |
+| GitHub Actions | the commit SHA and version comment on each `uses:` line; BalrogsGate by its release tag |
+| The hooks: linters, secret scan and file checks | `.github/.pre-commit-config.yaml` |
 
 ## CI
 
-`.github/workflows/swift-ci.yml` runs on pull requests, in a merge queue, on pushes to `main` and on
-demand, with read-only permissions. Nothing it runs compiles, so it needs no macOS and no toolchain.
+`.github/workflows/ci.yml` runs on pull requests, in a merge queue, on pushes to `main` and on demand,
+with read-only permissions. Nothing it runs compiles, so it needs no macOS and no toolchain. Its tiers
+are those of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate), which every repository calls.
 
 | Job | Runs on | Does |
 | --- | --- | --- |
-| `lint` | `ubuntu-24.04` | `sh scripts/structure-lint.sh`: the structural rules and that every JSON file parses |
+| `lint` | `ubuntu-24.04` | the hooks of `.github/.pre-commit-config.yaml` over every file, secrets in the whole history, the share of comments, the title of the pull request, the security policy and the pin of BalrogsGate |
+| `docs` | `ubuntu-24.04` | the style of the Markdown, the links inside the repository and the spelling |
+| `structure` | `ubuntu-24.04` | `make structure`, after the two above: the structural rules and that every JSON file parses |
 | `changelog` | `ubuntu-24.04` | on a pull request, fails unless `CHANGELOG.md` changed |
-| `CI OK` | `ubuntu-24.04` | fails when a job above ended as anything but success or skipped; the one check to require |
+| `all_green` | `ubuntu-24.04` | fails unless every job above did what was asked of it; the one check to require |
+| `CI OK` | `ubuntu-24.04` | passes the result of `all_green` on, under the name that the ruleset asks for |
 
 The full gate — the build, the tests and the platform builds — is in the release workflow, which runs it
-by hand and at a release, never on a pull request. Dependabot raises the GitHub Actions pins and the Swift
-packages weekly, seven days after a release, each group in one pull request.
+by hand and at a release, never on a pull request. Dependabot raises the pins of the GitHub Actions, the
+hooks and the Swift packages, seven days after a release, each group in one pull request. It takes
+BalrogsGate the day after its release.
 
 ## Release
 

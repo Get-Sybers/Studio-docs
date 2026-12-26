@@ -13,7 +13,9 @@ for file in LICENSE NOTICE README.md CHANGELOG.md AGENTS.md .gitignore .swift-fo
   [ -f "$file" ] || report "$file is missing"
 done
 
-grep -q 'Apache License' LICENSE && grep -q 'Version 2.0' LICENSE || report "LICENSE is not Apache-2.0"
+if ! grep -q 'Apache License' LICENSE || ! grep -q 'Version 2.0' LICENSE; then
+  report "LICENSE is not Apache-2.0"
+fi
 grep -q 'Licence: Apache-2.0' README.md || report "README.md does not declare Apache-2.0"
 grep -q '^## \[Unreleased\]' CHANGELOG.md || report "CHANGELOG.md has no Unreleased section"
 

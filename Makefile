@@ -9,9 +9,9 @@ SIMULATOR  ?= iPhone 17
 IPHONE     := platform=iOS Simulator,OS=latest,name=$(SIMULATOR)
 # xcodebuild spells the switch of RESOLVE its own way, and its derived data stays apart from Xcode's.
 XCODEBUILD := xcodebuild -scheme Studio-docs -derivedDataPath .build/xcode \
-  $(if $(findstring --disable-automatic-resolution,$(RESOLVE)),-disableAutomaticPackageResolution)
+	$(if $(findstring --disable-automatic-resolution,$(RESOLVE)),-disableAutomaticPackageResolution)
 
-.PHONY: build test test-critical vet fmt fmt-check lint tidy generate platforms test-ios check conform upgrade
+.PHONY: build test test-critical vet fmt fmt-check lint structure tidy generate platforms test-ios check conform upgrade
 
 build:
 	swift build $(RESOLVE)
@@ -32,8 +32,10 @@ fmt:
 fmt-check:
 	swift format lint --strict --recursive --parallel $(SWIFT_DIRS)
 
-# The checks that do not compile; pull-request CI runs the structural lint alone.
-lint: fmt-check
+# The checks that do not compile. Pull-request CI runs `structure`, which needs no toolchain.
+lint: fmt-check structure
+
+structure:
 	sh scripts/structure-lint.sh
 
 tidy:
@@ -46,7 +48,7 @@ generate:
 
 platforms:
 	for platform in $(PLATFORMS); do \
-	  $(XCODEBUILD) -quiet -destination "generic/platform=$$platform" build || exit; \
+		$(XCODEBUILD) -quiet -destination "generic/platform=$$platform" build || exit; \
 	done
 
 # The build is quiet; the run prints every test and every issue, as `swift test` does.
