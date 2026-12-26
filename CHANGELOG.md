@@ -17,7 +17,9 @@ All notable changes to this package are recorded in this file. The format follow
 
 ### Changed
 
-- Pull-request CI runs the structural lint alone, on Ubuntu, with no toolchain. The build, the tests and
+- Pull-request CI runs the checks that every repository takes from
+  [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate) and the structural lint, on Ubuntu, with no
+  toolchain. `make structure` runs the structural lint alone. The build, the tests and
   the platform builds move to the release workflow, which runs by hand and at a release, so nothing
   compiles on a pull request.
 

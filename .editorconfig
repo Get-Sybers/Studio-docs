@@ -21,3 +21,17 @@ insert_final_newline = unset
 trim_trailing_whitespace = unset
 indent_style = unset
 indent_size = unset
+
+[*.md]
+indent_size = unset
+
+# [[shell]] is shfmt's own name for every file that is a shell script.
+[[shell]]
+indent_style = space
+indent_size = 2
+binary_next_line = true
+switch_case_indent = true
+
+# The text of the licence is the one its authors publish.
+[LICENSE]
+indent_size = unset

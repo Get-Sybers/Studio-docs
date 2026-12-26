@@ -1,0 +1,4 @@
+# Each case of these public enumerations has the documentation comment that AGENTS.md asks for.
+Sources/DocumentValidation/FindingKind.swift
+Sources/TableModel/PredicateType.swift
+Sources/ZipArchives/ZipError.swift

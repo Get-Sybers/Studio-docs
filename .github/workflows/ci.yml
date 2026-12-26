@@ -1,0 +1,123 @@
+---
+# BalrogsGate's lint and docs tiers, then the structural lint. Nothing here compiles. The build, the tests and
+# the platform builds are the full gate, which runs in release.yml. docs/Conformance.md describes the split.
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+  push:
+    branches:
+      - main
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: none
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-lint.yml@v0.8.0
+    permissions:
+      contents: read
+    with:
+      must-have: >-
+        AGENTS.md NOTICE Makefile Package.swift Package.resolved .swift-format .xcode-version
+        .github/pull_request_template.md .github/pinact.yaml .github/zizmor.yml
+
+  docs:
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-docs.yml@v0.8.0
+    permissions:
+      contents: read
+
+  structure:
+    needs:
+      - lint
+      - docs
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-conform.yml@v0.8.0
+    permissions:
+      contents: read
+    with:
+      target: structure
+      timeout-minutes: 10
+
+  changelog:
+    name: Changelog updated
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a CHANGELOG.md change
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed="$(git diff --name-only "$PR_BASE" HEAD)"
+          if grep -qx 'CHANGELOG.md' <<< "$changed"; then
+            echo "CHANGELOG.md updated."
+          else
+            echo "::error::Add an entry to CHANGELOG.md"
+            exit 1
+          fi
+
+  verdict:
+    if: ${{ always() }}
+    needs:
+      - lint
+      - docs
+      - structure
+      - changelog
+    uses: Get-Sybers/BalrogsGate/.github/workflows/reusable-all-green.yml@v0.8.0
+    permissions:
+      contents: none
+    with:
+      results: ${{ toJSON(needs) }}
+      # Only a pull request has a change to look for in the changelog.
+      not-needed: ${{ github.event_name != 'pull_request' && 'changelog' || '' }}
+
+  all_green:
+    name: all_green
+    if: ${{ always() }}
+    needs:
+      - verdict
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: none
+    timeout-minutes: 2
+    steps:
+      - name: The verdict passed
+        env:
+          VERDICT: ${{ needs.verdict.result }}
+        run: test "$VERDICT" = success
+
+  # The rules of `main` ask for this name until they ask for all_green.
+  ci-ok:
+    name: CI OK
+    if: ${{ always() }}
+    needs:
+      - all_green
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: none
+    timeout-minutes: 2
+    steps:
+      - name: all_green passed
+        env:
+          RESULT: ${{ needs.all_green.result }}
+        run: test "$RESULT" = success
