@@ -22,6 +22,8 @@ All notable changes to this package are recorded in this file. The format follow
   toolchain. `make structure` runs the structural lint alone. The build, the tests and
   the platform builds move to the release workflow, which runs by hand and at a release, so nothing
   compiles on a pull request.
+- A pull request of Dependabot needs no entry in this file, because it cannot write one, and its title
+  has the form that the other titles have.
 
 ## [0.1.3] - 2026-11-27
 

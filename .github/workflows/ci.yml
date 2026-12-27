@@ -53,7 +53,8 @@ jobs:
 
   changelog:
     name: Changelog updated
-    if: github.event_name == 'pull_request'
+    # Dependabot cannot write an entry.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -88,8 +89,8 @@ jobs:
       contents: none
     with:
       results: ${{ toJSON(needs) }}
-      # Only a pull request has a change to look for in the changelog.
-      not-needed: ${{ github.event_name != 'pull_request' && 'changelog' || '' }}
+      # Only a pull request has a change to look for in the changelog, and Dependabot cannot write one.
+      not-needed: ${{ (github.event_name != 'pull_request' || github.event.pull_request.user.login == 'dependabot[bot]') && 'changelog' || '' }}
 
   all_green:
     name: all_green

@@ -9,8 +9,8 @@ leaves draft, and `make tidy conform` is the full gate.
    structural lints, the generated list and the critical tests. The full gate `make tidy conform` compiles
    and tests on every platform, and the release workflow runs it, by hand and at a release. Pull-request CI runs
    BalrogsGate's checks and the structural lint, and nothing compiles on a pull request.
-2. **Every change adds a line to `CHANGELOG.md`** under `## [Unreleased]`. No tracking marker stands in
-   code, and no progress note stands in a document.
+2. **Every change adds a line to `CHANGELOG.md`** under `## [Unreleased]`; only a pin that Dependabot raises
+   needs none. No tracking marker stands in code, and no progress note stands in a document.
 3. **Documents state present fact.** `README.md`, this file and `docs/` describe what the repository
    does now. The lint rejects plan and status wording and tick boxes.
 4. **Comments are few and give a reason.** No comment block is longer than three lines, a documentation

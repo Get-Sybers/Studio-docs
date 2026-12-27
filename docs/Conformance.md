@@ -92,7 +92,7 @@ are those of [BalrogsGate](https://github.com/Get-Sybers/BalrogsGate), which eve
 | `lint` | `ubuntu-24.04` | the hooks of `.github/.pre-commit-config.yaml` over every file, secrets in the whole history, the share of comments, the title of the pull request, the security policy and the pin of BalrogsGate |
 | `docs` | `ubuntu-24.04` | the style of the Markdown, the links inside the repository and the spelling |
 | `structure` | `ubuntu-24.04` | `make structure`, after the two above: the structural rules and that every JSON file parses |
-| `changelog` | `ubuntu-24.04` | on a pull request, fails unless `CHANGELOG.md` changed |
+| `changelog` | `ubuntu-24.04` | on a pull request, fails unless `CHANGELOG.md` changed; Dependabot's are exempt, because it cannot write an entry |
 | `all_green` | `ubuntu-24.04` | fails unless every job above did what was asked of it; the one check to require |
 | `CI OK` | `ubuntu-24.04` | passes the result of `all_green` on, under the name that the ruleset asks for |
 
